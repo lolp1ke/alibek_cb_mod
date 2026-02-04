@@ -1,0 +1,41 @@
+{
+	"schemaVersion": 1,
+	"id": "alibek-cbmod",
+	"version": "${version}",
+	"name": "Alibek's Central Bank mod",
+	"description": "Just some random mod for random vanilla server",
+	"authors": [
+		"Alibek Bekzhanov"
+	],
+	"contact": {
+		"homepage": "",
+		"sources": ""
+	},
+	"license": "Apache-2.0",
+	"icon": "assets/alibek-cbmod/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.alibek.cbmod.AlibeksCBMod"
+		],
+		"client": [
+			"org.alibek.cbmod.AlibeksCBModClient"
+		],
+		"fabric-datagen": [
+			"org.alibek.cbmod.AlibeksCBModDataGenerator"
+		]
+	},
+	"mixins": [
+		"alibek-cbmod.mixins.json",
+		{
+			"config": "alibek-cbmod.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~1.21.8",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

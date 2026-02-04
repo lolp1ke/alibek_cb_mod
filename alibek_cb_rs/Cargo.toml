@@ -1,0 +1,46 @@
+[package]
+name = "alibek_cb_rs"
+version = "0.1.0"
+edition = "2024"
+
+authors = ["Alibek Bekzhanov"]
+build = "build.rs"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# External packages
+# axum = { version = "^0.8.8", default-features = false, features = [
+#   "tokio",
+#   "http1",
+# ] }
+actix-files = { version = "^0.6.9", default-features = false }
+actix-web = { version = "^4.12.1", default-features = false, features = [
+  "macros",
+] }
+blake3 = { version = "^1.8.3", default-features = false }
+capnp = { version = "^0.25.0", default-features = false, features = ["alloc"] }
+chrono = { version = "^0.4.42", default-features = false, features = ["serde"] }
+ron = { version = "^0.12.0", default-features = false }
+serde = { version = "^1.0.228", default-features = false }
+serde_json = { version = "^1.0.149", default-features = false }
+sqlx = { version = "^0.8.6", default-features = false, features = [
+  "sqlite",
+  "runtime-tokio",
+  "tls-rustls",
+  "macros",
+  "derive",
+  "chrono",
+] }
+thiserror = { version = "^2.0.17", default-features = false }
+tokio = { version = "^1.49.0", default-features = false, features = [
+  "rt-multi-thread",
+  "macros",
+] }
+tower-http = { version = "^0.6.8", default-features = false, features = ["fs"] }
+wasm-bindgen = { version = "^0.2.108", default-features = false }
+
+
+[build-dependencies]
+capnpc = { version = "^0.25.0", default-features = false }

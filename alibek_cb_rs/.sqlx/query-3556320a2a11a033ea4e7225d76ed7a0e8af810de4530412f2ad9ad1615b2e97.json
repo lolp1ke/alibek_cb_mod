@@ -1,0 +1,38 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO swap_transactions(transaction_id, trade_pair_id, x_delta, y_delta) VALUES (?, ?, ?, ?) RETURNING *;",
+  "describe": {
+    "columns": [
+      {
+        "name": "transaction_id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "trade_pair_id",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "x_delta",
+        "ordinal": 2,
+        "type_info": "Integer"
+      },
+      {
+        "name": "y_delta",
+        "ordinal": 3,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3556320a2a11a033ea4e7225d76ed7a0e8af810de4530412f2ad9ad1615b2e97"
+}

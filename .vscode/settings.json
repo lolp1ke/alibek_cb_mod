@@ -1,0 +1,11 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "[java]": {
+    "editor.detectIndentation": true,
+  },
+  // 
+  "rust-analyzer.rustfmt.extraArgs": [
+    "+nightly"
+  ],
+  "rust-analyzer.procMacro.enable": true,
+}

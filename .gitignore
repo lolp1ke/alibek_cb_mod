@@ -1,0 +1,13 @@
+# Gradle
+.gradle/
+build/
+
+# Fabric
+run/
+
+# Capnproto
+capnproto/generated/
+
+# OS files
+.DS_Store
+Thumbs.db

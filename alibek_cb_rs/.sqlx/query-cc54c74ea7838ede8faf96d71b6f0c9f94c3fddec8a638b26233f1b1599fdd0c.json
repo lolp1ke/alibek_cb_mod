@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT * FROM trade_pairs;",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "bank_id",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "x_id",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "y_id",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "x_reserve",
+        "ordinal": 4,
+        "type_info": "Integer"
+      },
+      {
+        "name": "y_reserve",
+        "ordinal": 5,
+        "type_info": "Integer"
+      },
+      {
+        "name": "buy_fee",
+        "ordinal": 6,
+        "type_info": "Integer"
+      },
+      {
+        "name": "sell_fee",
+        "ordinal": 7,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 0
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "cc54c74ea7838ede8faf96d71b6f0c9f94c3fddec8a638b26233f1b1599fdd0c"
+}
