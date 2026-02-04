@@ -1,0 +1,56 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO fees(transaction_id, bank_id, fee_type, fee_amount, fee_security_id, notes) VALUES (?, ?, ?, ?, ?, ?) RETURNING *;",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "transaction_id",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "bank_id",
+        "ordinal": 2,
+        "type_info": "Integer"
+      },
+      {
+        "name": "fee_type",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "fee_amount",
+        "ordinal": 4,
+        "type_info": "Integer"
+      },
+      {
+        "name": "fee_security_id",
+        "ordinal": 5,
+        "type_info": "Text"
+      },
+      {
+        "name": "notes",
+        "ordinal": 6,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 6
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "b00ef27e537ef55e3f02de05068ee71366aebb3ce3aeaf1c11c3043ebabfb8f0"
+}

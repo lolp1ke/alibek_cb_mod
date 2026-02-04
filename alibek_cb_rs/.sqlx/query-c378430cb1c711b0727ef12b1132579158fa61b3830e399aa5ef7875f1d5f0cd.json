@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "SELECT * FROM bank_authorities WHERE bank_authorities.bank_id = ?;",
+  "describe": {
+    "columns": [
+      {
+        "name": "bank_id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "user_id",
+        "ordinal": 1,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c378430cb1c711b0727ef12b1132579158fa61b3830e399aa5ef7875f1d5f0cd"
+}

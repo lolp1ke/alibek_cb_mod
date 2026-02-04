@@ -1,0 +1,44 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO audit_transactions(transaction_id, security_id, bank_id, reserve_before, reserve_after) VALUES (?, ?, ?, ?, ?) RETURNING *;",
+  "describe": {
+    "columns": [
+      {
+        "name": "transaction_id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "security_id",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "bank_id",
+        "ordinal": 2,
+        "type_info": "Integer"
+      },
+      {
+        "name": "reserve_before",
+        "ordinal": 3,
+        "type_info": "Integer"
+      },
+      {
+        "name": "reserve_after",
+        "ordinal": 4,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "215c881abc6be303020fbbac1362e955db70744e6a182439c4a993b87d57524a"
+}

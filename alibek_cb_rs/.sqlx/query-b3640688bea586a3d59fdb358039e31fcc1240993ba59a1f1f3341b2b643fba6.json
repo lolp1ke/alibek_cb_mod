@@ -1,0 +1,68 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO transactions(bank_id, customer_id, notes, submitted_by, source, tx_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *;",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "bank_id",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "customer_id",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "notes",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "submitted_by",
+        "ordinal": 4,
+        "type_info": "Text"
+      },
+      {
+        "name": "status",
+        "ordinal": 5,
+        "type_info": "Text"
+      },
+      {
+        "name": "source",
+        "ordinal": 6,
+        "type_info": "Text"
+      },
+      {
+        "name": "tx_hash",
+        "ordinal": 7,
+        "type_info": "Text"
+      },
+      {
+        "name": "created_at",
+        "ordinal": 8,
+        "type_info": "Datetime"
+      }
+    ],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": [
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b3640688bea586a3d59fdb358039e31fcc1240993ba59a1f1f3341b2b643fba6"
+}

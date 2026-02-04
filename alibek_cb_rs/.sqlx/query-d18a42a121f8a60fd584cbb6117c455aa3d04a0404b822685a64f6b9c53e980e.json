@@ -1,0 +1,62 @@
+{
+  "db_name": "SQLite",
+  "query": "UPDATE trade_pairs SET x_reserve = ?, y_reserve = ? WHERE trade_pairs.id = ? AND trade_pairs.x_id = ? AND trade_pairs.y_id = ? RETURNING *;",
+  "describe": {
+    "columns": [
+      {
+        "name": "id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "bank_id",
+        "ordinal": 1,
+        "type_info": "Integer"
+      },
+      {
+        "name": "x_id",
+        "ordinal": 2,
+        "type_info": "Text"
+      },
+      {
+        "name": "y_id",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "x_reserve",
+        "ordinal": 4,
+        "type_info": "Integer"
+      },
+      {
+        "name": "y_reserve",
+        "ordinal": 5,
+        "type_info": "Integer"
+      },
+      {
+        "name": "buy_fee",
+        "ordinal": 6,
+        "type_info": "Integer"
+      },
+      {
+        "name": "sell_fee",
+        "ordinal": 7,
+        "type_info": "Integer"
+      }
+    ],
+    "parameters": {
+      "Right": 5
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d18a42a121f8a60fd584cbb6117c455aa3d04a0404b822685a64f6b9c53e980e"
+}

@@ -1,6 +1,6 @@
 {
   "db_name": "SQLite",
-  "query": "INSERT INTO transactions(bank_id, user_id, notes, submitted_by, source, tx_hash) VALUES (?, ?, ?, ?, ?, ?) RETURNING *;",
+  "query": "SELECT * FROM trade_pairs WHERE trade_pairs.bank_id = ? AND trade_pairs.x_id = ? AND trade_pairs.y_id = ?;",
   "describe": {
     "columns": [
       {
@@ -14,49 +14,43 @@
         "type_info": "Integer"
       },
       {
-        "name": "user_id",
+        "name": "x_id",
         "ordinal": 2,
         "type_info": "Text"
       },
       {
-        "name": "notes",
+        "name": "y_id",
         "ordinal": 3,
         "type_info": "Text"
       },
       {
-        "name": "submitted_by",
+        "name": "x_reserve",
         "ordinal": 4,
-        "type_info": "Text"
+        "type_info": "Integer"
       },
       {
-        "name": "status",
+        "name": "y_reserve",
         "ordinal": 5,
-        "type_info": "Text"
+        "type_info": "Integer"
       },
       {
-        "name": "source",
+        "name": "buy_fee",
         "ordinal": 6,
-        "type_info": "Text"
+        "type_info": "Integer"
       },
       {
-        "name": "tx_hash",
+        "name": "sell_fee",
         "ordinal": 7,
-        "type_info": "Text"
-      },
-      {
-        "name": "created_at",
-        "ordinal": 8,
-        "type_info": "Datetime"
+        "type_info": "Integer"
       }
     ],
     "parameters": {
-      "Right": 6
+      "Right": 3
     },
     "nullable": [
       true,
       false,
       false,
-      true,
       false,
       false,
       false,
@@ -64,5 +58,5 @@
       false
     ]
   },
-  "hash": "957e39be82a96e301c20954b07032ae5c1bed9c6ad0b499dd272746c21200e8e"
+  "hash": "a87d6db63c1fd44f633f57285a1fb66e2ffb339feddaff729af7f331410fa7a6"
 }

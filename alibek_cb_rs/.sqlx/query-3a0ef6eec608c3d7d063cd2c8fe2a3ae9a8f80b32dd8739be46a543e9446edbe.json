@@ -1,0 +1,26 @@
+{
+  "db_name": "SQLite",
+  "query": "INSERT INTO bank_authorities(bank_id, user_id) VALUES (?, ?) RETURNING *;",
+  "describe": {
+    "columns": [
+      {
+        "name": "bank_id",
+        "ordinal": 0,
+        "type_info": "Integer"
+      },
+      {
+        "name": "user_id",
+        "ordinal": 1,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3a0ef6eec608c3d7d063cd2c8fe2a3ae9a8f80b32dd8739be46a543e9446edbe"
+}
