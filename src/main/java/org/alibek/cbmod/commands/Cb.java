@@ -1,5 +1,6 @@
 package org.alibek.cbmod.commands;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import org.alibek.cbmod.commands.suggestions.BankSuggestions;
@@ -20,6 +21,8 @@ import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
 
 import capnp.schema.Schema;
@@ -223,11 +226,11 @@ public final class Cb {
       return -1;
     }
 
-    GameProfile owner = cx.getSource().getServer().getUserCache().getByUuid(UUID.fromString(bank.getOwnerId().toString())).orElse(null);
-    if (owner == null) {
-      cx.getSource().sendError(Text.literal("Failed to retrieve server player data"));
-      return -1;
-    }
+    // GameProfile owner = cx.getSource().getServer().getUserCache().getByUuid(UUID.fromString(bank.getOwnerId().toString())).orElse(null);
+    // if (owner == null) {
+    //   cx.getSource().sendError(Text.literal("Failed to retrieve server player data"));
+    //   return -1;
+    // }
 
     cx.getSource()
         .sendMessage(
@@ -235,7 +238,7 @@ public final class Cb {
                 .literal("Bank name: ")
                 .append(Text.literal(bank.getName().toString()).styled(style -> style.withBold(true)))
                 .append(Text.literal("\nBank id: ").append(Text.literal(String.valueOf(bank.getId())).styled(style -> style.withBold(true))))
-                .append(Text.literal("\nBank owner: ").append(Text.literal(owner.getName()).styled(styled -> styled.withBold(true)))));
+                .append(Text.literal("\nBank owner: ").append(Text.literal(bank.getOwnerId().toString()).styled(styled -> styled.withBold(true)))));
 
     return 1;
   }
@@ -250,11 +253,12 @@ public final class Cb {
       return -1;
     }
 
-    GameProfile owner = cx.getSource().getServer().getUserCache().getByUuid(UUID.fromString(bank.getOwnerId().toString())).orElse(null);
-    if (owner == null) {
-      cx.getSource().sendError(Text.literal("Failed to retrieve server player data"));
-      return -1;
-    }
+    // Optional<GameProfile> owner = cx.getSource().getServer().getUserCache().getByUuid(UUID.fromString(bank.getOwnerId().toString()));
+    // String owner_id = owner.map();
+    // if (owner == null) {
+    //   cx.getSource().sendError(Text.literal("Failed to retrieve server player data"));
+    //   return -1;
+    // }
 
     cx.getSource()
         .sendMessage(
@@ -262,7 +266,7 @@ public final class Cb {
                 .literal("Bank name: ")
                 .append(Text.literal(bank.getName().toString()).styled(style -> style.withBold(true)))
                 .append(Text.literal("\nBank id: ").append(Text.literal(String.valueOf(bank.getId())).styled(style -> style.withBold(true))))
-                .append(Text.literal("\nBank owner: ").append(Text.literal(owner.getName()).styled(styled -> styled.withBold(true)))));
+                .append(Text.literal("\nBank owner: ").append(Text.literal(bank.getOwnerId().toString()).styled(styled -> styled.withBold(true)))));
 
     return 1;
   }
@@ -447,7 +451,10 @@ public final class Cb {
                     .append(Text.literal("- Before: " + y_audit.getReserveBefore() + "\n"))
                     .append(Text.literal("- After: " + y_audit.getReserveAfter() + "\n")))
             .append(Text.literal("fee amount: " + fee.getFeeAmount() + "\n"))
-            .append(Text.literal("Tx hash: " + transaction.getTxHash().toString())));
+            .append(Text.literal("Tx hash: ")
+                    .append(Text.literal(transaction.getTxHash().toString())
+                            .styled(style -> style.withHoverEvent(new HoverEvent.ShowText(Text.literal("Click to Copy"))))
+                            .styled(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(transaction.getTxHash().toString()))))));
     return 1;
   }
 

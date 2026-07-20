@@ -1,3 +1,4 @@
+#![feature(mutex_data_ptr)]
 mod error;
 mod exports;
 mod models;
@@ -9,13 +10,18 @@ pub mod schema_capnp {
 }
 
 // use ron::ser::PrettyConfig;
-use std::sync::OnceLock;
+use std::sync::{Arc, LazyLock, Mutex};
 
-static DB: OnceLock<sqlx::SqlitePool> = OnceLock::new();
-pub(crate) fn pool() -> &'static sqlx::SqlitePool {
-  return DB
-    .get()
-    .expect("Db must be connected in order to use this function");
+// static DB: OnceLock<Option<sqlx::SqlitePool>> = OnceLock::new();
+static DB: LazyLock<Mutex<Option<Arc<sqlx::SqlitePool>>>> = LazyLock::new(|| Mutex::new(None));
+pub(crate) fn pool() -> Arc<sqlx::SqlitePool> {
+  // return DB
+  //   .get()
+  //   .expect("Db must be connected in order to use this function")
+  //   .as_ref()
+  //   .expect("world must be joined");
+
+  return DB.lock().unwrap().as_ref().cloned().unwrap();
 }
 
 // const RON_PRETTY_CONFIG: LazyLock<PrettyConfig> = LazyLock::new(|| {

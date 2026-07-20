@@ -315,7 +315,7 @@ mod tests {
       id: 0,
       bank_id: 0,
       x_id: "netherite".to_string(),
-      y_id: "aa".to_string(),
+      y_id: "fiat".to_string(),
       x_reserve: 100,
       y_reserve: 10_000,
       buy_fee: 100,
@@ -323,7 +323,7 @@ mod tests {
     };
 
     eprintln!("sell(1) = {:?}", pair.price_to_sell(1));
-    eprintln!("buy(1) = {:?}", pair.price_to_buy(1));
+    eprintln!("buy(80) = {:?}", pair.price_to_buy(80));
 
     let mut pair = TradePair {
       id: 0,
@@ -331,12 +331,13 @@ mod tests {
       x_id: "diamond".to_string(),
       y_id: "fiat".to_string(),
       x_reserve: 960,
-      y_reserve: 39360,
+      // y_reserve: 39360 / 4,
+      y_reserve: 6840,
       buy_fee: 250,
       sell_fee: 300,
     };
 
-    eprintln!("sell(1) = {:?}", pair.reserve_after_sell(1));
-    eprintln!("buy(1) = {:?}", pair.reserve_after_buy(1));
+    eprintln!("sell(1) = {:?}", pair.price_to_sell(700));
+    eprintln!("buy(1) = {:?}", pair.price_to_buy(1));
   }
 }

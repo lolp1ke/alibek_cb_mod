@@ -1,5 +1,6 @@
 package org.alibek.cbmod.services;
 
+import org.alibek.cbmod.AlibeksCBMod;
 import org.alibek.cbmod.RustFFI;
 import org.alibek.cbmod.utils.CapnpUtil;
 import org.capnproto.StructList;
@@ -51,7 +52,12 @@ public final class BankService {
     LongByReference out_len = new LongByReference();
     Pointer ptr = RustFFI.INSTANCE.get_bank_by_id(out_len, id);
 
-    return CapnpUtil.read(ptr, out_len, message -> message.getRoot(Schema.Bank.factory));
+    try {
+      return CapnpUtil.read(ptr, out_len, message -> message.getRoot(Schema.Bank.factory));
+    } catch (Exception err) {
+      AlibeksCBMod.LOGGER.error(err.toString());
+      return null;
+    }
   }
 
   @Nullable

@@ -1,14 +1,15 @@
 use std::{
   ffi::{CStr, c_char},
   mem,
-  path::PathBuf,
+  path::{Path, PathBuf},
   ptr,
-  sync::LazyLock,
+  sync::{Arc, LazyLock},
 };
 
 use actix_files::Files;
 use actix_web::{App, HttpServer};
 use capnp::{message, serialize};
+use sqlx::migrate::Migrator;
 use tokio::runtime::Runtime;
 
 use crate::{
@@ -52,8 +53,51 @@ pub extern "C" fn connect_sqlite() {
       .await
       .unwrap();
 
-    DB.set(pool).expect("Failed to set sqlite db");
+    // DB.set(Some(pool)).expect("Failed to set sqlite db");
   });
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn init_db(path: *const c_char) -> bool {
+  let path = to_opt_string(path);
+  let Some(path) = path else {
+    return false;
+  };
+  if let Some(parent) = Path::new(&path).parent() {
+    std::fs::create_dir_all(parent).ok();
+  };
+  let pool = RT.block_on(async {
+    sqlx::sqlite::SqlitePoolOptions::new()
+      .max_connections(1)
+      .connect_with(
+        sqlx::sqlite::SqliteConnectOptions::new()
+          .filename(&path)
+          .create_if_missing(true),
+      )
+      .await
+  });
+
+  match pool {
+    Ok(p) => {
+      {
+        let mut db = DB.lock().unwrap();
+        *db = Some(Arc::new(p));
+      }
+      sqlx::migrate!();
+      RT.block_on(async {
+        sqlx::migrate!().run(&*crate::pool()).await.unwrap();
+      });
+      return true;
+    }
+    Err(err) => {
+      eprintln!("{}", err);
+      return false;
+    }
+  };
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn shutdown_db() {
+  let mut db = DB.lock().unwrap();
+  *db = None;
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn start_webserver() {
@@ -91,7 +135,7 @@ pub extern "C" fn create_bank(
 ) -> *mut u8 {
   let bank_name = to_string(bank_name);
   let owner_id = to_string(owner_id);
-  let bank = RT.block_on(async { Bank::create(pool(), bank_name, owner_id).await });
+  let bank = RT.block_on(async { Bank::create(&*pool(), bank_name, owner_id).await });
   let Ok(bank) = bank else {
     return ptr::null_mut();
   };
@@ -114,7 +158,7 @@ pub extern "C" fn create_bank_authority(
   let user_id = to_string(user_id);
 
   let Ok(bank_authority) =
-    RT.block_on(async { BankAuthority::create(pool(), bank_id, user_id).await })
+    RT.block_on(async { BankAuthority::create(&*pool(), bank_id, user_id).await })
   else {
     eprintln!("failed to create bank authority.");
     return ptr::null_mut();
@@ -132,7 +176,7 @@ pub extern "C" fn is_authorized(bank_id: i64, user_id: *const c_char) -> bool {
   let user_id = to_string(user_id);
 
   let Ok(is_authorized) =
-    RT.block_on(async { BankAuthority::is_authorized(pool(), bank_id, user_id).await })
+    RT.block_on(async { BankAuthority::is_authorized(&*pool(), bank_id, user_id).await })
   else {
     return false;
   };
@@ -142,7 +186,7 @@ pub extern "C" fn is_authorized(bank_id: i64, user_id: *const c_char) -> bool {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn get_banks(out_len: *mut usize) -> *mut u8 {
-  let banks = RT.block_on(async { Bank::get_all(pool()).await });
+  let banks = RT.block_on(async { Bank::get_all(&*pool()).await });
   let Ok(banks) = banks else {
     return ptr::null_mut();
   };
@@ -162,7 +206,7 @@ pub extern "C" fn get_banks(out_len: *mut usize) -> *mut u8 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn get_bank_by_id(out_len: *mut usize, id: i64) -> *mut u8 {
-  let bank = RT.block_on(async { Bank::get_by_id(&pool(), id).await });
+  let bank = RT.block_on(async { Bank::get_by_id(&&*pool(), id).await });
   let Ok(bank) = bank else {
     return ptr::null_mut();
   };
@@ -178,7 +222,7 @@ pub extern "C" fn get_bank_by_id(out_len: *mut usize, id: i64) -> *mut u8 {
 #[unsafe(no_mangle)]
 pub extern "C" fn get_bank_by_name(out_len: *mut usize, bank_name: *const c_char) -> *mut u8 {
   let bank_name = to_string(bank_name);
-  let bank = RT.block_on(async { Bank::get_by_name(pool(), bank_name).await });
+  let bank = RT.block_on(async { Bank::get_by_name(&*pool(), bank_name).await });
   let Ok(bank) = bank else {
     return ptr::null_mut();
   };
@@ -199,7 +243,7 @@ pub extern "C" fn create_bank_security(
   bank_id: i64,
 ) -> *mut u8 {
   let id = to_string(id);
-  let security = RT.block_on(async { BankSecurity::create(pool(), id, bank_id).await });
+  let security = RT.block_on(async { BankSecurity::create(&*pool(), id, bank_id).await });
   // println!("{:?}", security);
   let Ok(security) = security else {
     return ptr::null_mut();
@@ -214,7 +258,7 @@ pub extern "C" fn create_bank_security(
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn get_bank_securities(out_len: *mut usize) -> *mut u8 {
-  let securities = RT.block_on(async { BankSecurity::get_all(pool()).await });
+  let securities = RT.block_on(async { BankSecurity::get_all(&*pool()).await });
   let Ok(securities) = securities else {
     return ptr::null_mut();
   };
@@ -235,7 +279,7 @@ pub extern "C" fn get_bank_securities(out_len: *mut usize) -> *mut u8 {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn get_bank_securities_by_bank_id(out_len: *mut usize, bank_id: i64) -> *mut u8 {
-  let securities = RT.block_on(async { BankSecurity::get_by_bank_id(pool(), bank_id).await });
+  let securities = RT.block_on(async { BankSecurity::get_by_bank_id(&*pool(), bank_id).await });
   let Ok(securities) = securities else {
     return ptr::null_mut();
   };
@@ -275,7 +319,7 @@ pub extern "C" fn create_trade_pair(
 
   let trade_pair = RT.block_on(async {
     TradePair::create(
-      pool(),
+      &*pool(),
       bank_id,
       x_id,
       y_id,
@@ -305,7 +349,7 @@ pub extern "C" fn create_trade_pair(
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn get_trade_pairs(out_len: *mut usize) -> *mut u8 {
-  let trade_pairs = RT.block_on(async { TradePair::get_all(pool()).await });
+  let trade_pairs = RT.block_on(async { TradePair::get_all(&*pool()).await });
   let Ok(trade_pairs) = trade_pairs else {
     return ptr::null_mut();
   };
@@ -333,7 +377,7 @@ pub extern "C" fn get_trade_pairs(out_len: *mut usize) -> *mut u8 {
 #[unsafe(no_mangle)]
 pub extern "C" fn get_trade_pairs_by_bank_id(out_len: *mut usize, bank_id: i64) -> *mut u8 {
   let trade_pairs =
-    RT.block_on(async { TradePair::get_trade_pairs_by_bank_id(pool(), bank_id).await });
+    RT.block_on(async { TradePair::get_trade_pairs_by_bank_id(&*pool(), bank_id).await });
   let Ok(trade_pairs) = trade_pairs else {
     return ptr::null_mut();
   };
@@ -646,13 +690,13 @@ pub extern "C" fn price_check(
     return ptr::null_mut();
   };
 
-  let bank = RT.block_on(async { Bank::get_by_id(&pool(), bank_id).await });
+  let bank = RT.block_on(async { Bank::get_by_id(&&*pool(), bank_id).await });
   let Ok(bank) = bank else {
     return ptr::null_mut();
   };
 
   let trade_pair = RT.block_on(async {
-    TradePair::get_trade_pair_by_pair(pool(), bank.id, x_id.to_string(), y_id.to_string()).await
+    TradePair::get_trade_pair_by_pair(&*pool(), bank.id, x_id.to_string(), y_id.to_string()).await
   });
   let Ok(trade_pair) = trade_pair else {
     return ptr::null_mut();

@@ -32,6 +32,7 @@ sqlx = { version = "^0.8.6", default-features = false, features = [
   "macros",
   "derive",
   "chrono",
+  "migrate",
 ] }
 thiserror = { version = "^2.0.17", default-features = false }
 tokio = { version = "^1.49.0", default-features = false, features = [

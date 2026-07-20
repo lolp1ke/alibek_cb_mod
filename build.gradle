@@ -1,6 +1,8 @@
 plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
+
+	// id 'com.github.johnrengelman.shadow' version '8.1.1'
 }
 
 version = project.mod_version
@@ -46,7 +48,9 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	
 	implementation "net.java.dev.jna:jna:5.13.0"
+
 	implementation "org.capnproto:runtime:0.1.16"
+	include "org.capnproto:runtime:0.1.16"
 }
 
 processResources {
@@ -109,7 +113,7 @@ task copyRustLib(type: Copy) {
 }
 
 task buildNext(type: Exec) {
-	commandLine "wasm-pack", "build", "--target", "bundler"
+	// commandLine "wasm-pack", "build", "--target", "bundler"
 
     workingDir "alibek_cb_webpage"
     commandLine "npm", "install"
@@ -161,8 +165,8 @@ tasks.named("compileJava") {
 task packageMod(type: Jar) {
 		dependsOn generateCapnp
 		
-    dependsOn copyRustLib
     // dependsOn copyNext
+    dependsOn copyRustLib
     from(sourceSets.main.output)
     from("$buildDir/natives") {
         into("natives")
@@ -174,3 +178,10 @@ runClient {
     systemProperty "project.dir", project.projectDir.absolutePath
 }
 
+processResources {
+		dependsOn generateCapnp
+    dependsOn copyRustLib
+    from("$buildDir/natives") {
+        into "natives"
+    }
+}

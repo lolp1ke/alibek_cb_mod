@@ -1,6 +1,9 @@
 package org.alibek.cbmod;
 
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 import com.sun.jna.Library;
 import com.sun.jna.Native;
@@ -11,6 +14,8 @@ public interface RustFFI extends Library {
   public static final RustFFI INSTANCE = load_lib();
 
   void connect_sqlite();
+  boolean init_db(String path);
+  void shutdown_db();
   void start_webserver();
 
   // Utils
@@ -41,24 +46,53 @@ public interface RustFFI extends Library {
 
   private static RustFFI
   load_lib() {
+    // try {
+    //   String lib_name = "alibek_cb_rs";
+    //   String os = System.getProperty("os.name").toLowerCase();
+    //   String lib_file;
+
+    //   if (os.contains("mac")) {
+    //     lib_file = "lib" + lib_name + ".dylib";
+    //   } else if (os.contains("win")) {
+    //     lib_file = lib_name + ".dll";
+    //   } else {
+    //     lib_file = "lib" + lib_name + ".so";
+    //   }
+
+    //   String project_dir = System.getProperty("project.dir");
+    //   Path native_path = Path.of(project_dir, "build", "natives", lib_file);
+
+    //   System.out.println("Loading Rust library from: " + native_path);
+    //   return (RustFFI) Native.load(native_path.toAbsolutePath().toString(), RustFFI.class);
+    // } catch (Throwable e) {
+    //   throw new RuntimeException("Failed to load Rust library", e);
+    // }
+
     try {
-      String lib_name = "alibek_cb_rs";
+      String libName = "alibek_cb_rs";
       String os = System.getProperty("os.name").toLowerCase();
-      String lib_file;
+      String libFile;
 
       if (os.contains("mac")) {
-        lib_file = "lib" + lib_name + ".dylib";
+        libFile = "lib" + libName + ".dylib";
       } else if (os.contains("win")) {
-        lib_file = lib_name + ".dll";
+        libFile = libName + ".dll";
       } else {
-        lib_file = "lib" + lib_name + ".so";
+        libFile = "lib" + libName + ".so";
       }
 
-      String project_dir = System.getProperty("project.dir");
-      Path native_path = Path.of(project_dir, "build", "natives", lib_file);
+      String resourcePath = "/natives/" + libFile;
+      InputStream in = AlibeksCBMod.class.getResourceAsStream(resourcePath);
+      if (in == null) {
+        throw new RuntimeException("Native library not found in JAR: " + resourcePath);
+      }
 
-      System.out.println("Loading Rust library from: " + native_path);
-      return (RustFFI) Native.load(native_path.toAbsolutePath().toString(), RustFFI.class);
+      Path tempFile = Files.createTempFile(libName, libFile.substring(libFile.lastIndexOf('.')));
+      Files.copy(in, tempFile, StandardCopyOption.REPLACE_EXISTING);
+      tempFile.toFile().deleteOnExit();
+
+      AlibeksCBMod.LOGGER.info(tempFile.toAbsolutePath().toString() + "is loading");
+      return (RustFFI) Native.load(tempFile.toAbsolutePath().toString(), RustFFI.class);
     } catch (Throwable e) {
       throw new RuntimeException("Failed to load Rust library", e);
     }

@@ -3,7 +3,8 @@
 	"package": "org.alibek.cbmod.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
-		"ExampleMixin"
+		"ExampleMixin",
+		"DbInitMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
